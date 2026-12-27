@@ -3,11 +3,15 @@
 {% block title %}{% if is_edit %}Edit note{% else %}New note{% endif %}{% endblock %}
 
 {% block content %}
-<h1>{% if is_edit %}Edit note{% else %}New note{% endif %}</h1>
-
-<form method="post">
-  {% csrf_token %}
-  {{ form.as_p }}
-  <button type="submit">Save</button>
-</form>
+<div class="sheet pad stack">
+  <h1>{% if is_edit %}Edit note{% else %}New note{% endif %}</h1>
+  <form class="stack" method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <div class="actions">
+      <button class="main" type="submit">Save note</button>
+      <a href="{% if is_edit %}{% url 'note_detail' form.instance.pk %}{% else %}{% url 'note_list' %}{% endif %}">Cancel</a>
+    </div>
+  </form>
+</div>
 {% endblock %}

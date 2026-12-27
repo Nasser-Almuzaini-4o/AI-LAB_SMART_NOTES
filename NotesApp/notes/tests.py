@@ -120,3 +120,16 @@ class AIFeatureTests(TestCase):
         self.client.post(reverse("note_tags", args=[note.pk]))
         note.refresh_from_db()
         self.assertEqual(note.tags, "practice, mode")
+
+    def test_suggest_titles_shows_ideas_and_keeps_the_title(self):
+        note = Note.objects.create(title="Old title", body="A list keeps items in order.")
+        response = self.client.post(reverse("note_titles", args=[note.pk]))
+        self.assertContains(response, "Practice title one")
+        note.refresh_from_db()
+        self.assertEqual(note.title, "Old title")
+
+    def test_choosing_a_title_saves_it(self):
+        note = Note.objects.create(title="Old title", body="A list keeps items in order.")
+        self.client.post(reverse("note_use_title", args=[note.pk]), {"title": "Python lists"})
+        note.refresh_from_db()
+        self.assertEqual(note.title, "Python lists")

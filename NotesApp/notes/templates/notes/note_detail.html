@@ -3,40 +3,76 @@
 {% block title %}{{ note.title }}{% endblock %}
 
 {% block content %}
-<h1>{{ note.title }}</h1>
-<p>{{ note.created_at|date:"j M Y" }}</p>
+<article class="sheet cornell">
+  <header class="head">
+    <div>
+      <h1 dir="auto">{{ note.title }}</h1>
+      <time datetime="{{ note.created_at|date:'Y-m-d' }}">{{ note.created_at|date:"j M Y" }}</time>
+    </div>
 
-{{ note.body|linebreaks }}
-{% if note.summary %}
-  <div class="box">
-    <strong>Summary</strong>
-    {{ note.summary|linebreaks }}
-  </div>
-{% endif %}
+    {% if title_ideas %}
+      <div class="stack">
+        <h2>Click a title to use it</h2>
+        <form method="post" action="{% url 'note_use_title' note.pk %}">
+          {% csrf_token %}
+          <ul class="ideas">
+            {% for idea in title_ideas %}
+              <li><button type="submit" name="title" value="{{ idea }}" dir="auto">{{ idea }}</button></li>
+            {% endfor %}
+          </ul>
+        </form>
+      </div>
+    {% endif %}
 
-<form method="post" action="{% url 'note_summarize' note.pk %}">
-  {% csrf_token %}
-  <button type="submit">Summarize</button>
-</form>
-<h2>Tags</h2>
-{% if note.tags %}<p>{{ note.tags }}</p>{% endif %}
-<form method="post" action="{% url 'note_tags' note.pk %}">
-  {% csrf_token %}
-  <button type="submit">Suggest tags</button>
-</form>
-<h2>Ask about this note</h2>
-<form method="post" action="{% url 'note_ask' note.pk %}">
-  {% csrf_token %}
-  <label for="question">Your question</label>
-  <input type="text" id="question" name="question" maxlength="300" required>
-  <button type="submit">Ask</button>
-</form>
+    <div class="actions">
+      {% if title_ideas %}
+        <a class="button" href="{% url 'note_detail' note.pk %}">Keep the old title</a>
+      {% endif %}
+      <form method="post" action="{% url 'note_titles' note.pk %}" data-ai>
+        {% csrf_token %}
+        <button type="submit">{% if title_ideas %}Suggest other titles{% else %}Suggest titles{% endif %}</button>
+      </form>
+      <a href="{% url 'note_edit' note.pk %}">Edit</a>
+      <a href="{% url 'note_delete' note.pk %}">Delete</a>
+    </div>
+  </header>
 
-{% if answer %}
-  <div class="box">
-    <strong>{{ question }}</strong>
-    {{ answer|linebreaks }}
-  </div>
-{% endif %}
-<p><a href="{% url 'note_edit' note.pk %}">Edit</a> | <a href="{% url 'note_delete' note.pk %}">Delete</a></p>
+  <div class="note" dir="auto">{{ note.body|linebreaks }}</div>
+
+  <section class="summary">
+    <h2>Summary</h2>
+    {% if note.summary %}<p dir="auto"><mark>{{ note.summary|linebreaksbr }}</mark></p>{% endif %}
+    <form method="post" action="{% url 'note_summarize' note.pk %}" data-ai>
+      {% csrf_token %}
+      <button type="submit">{% if note.summary %}Summarize again{% else %}Summarize{% endif %}</button>
+    </form>
+  </section>
+
+  <aside class="cues">
+    <section>
+      <h2>Tags</h2>
+      {% if note.tags %}<p dir="auto"><mark>{{ note.tags }}</mark></p>{% endif %}
+      <form method="post" action="{% url 'note_tags' note.pk %}" data-ai>
+        {% csrf_token %}
+        <button type="submit">Suggest tags</button>
+      </form>
+    </section>
+
+    <section>
+      <h2>Ask about this note</h2>
+      <form class="stack" method="post" action="{% url 'note_ask' note.pk %}" data-ai>
+        {% csrf_token %}
+        <div>
+          <label for="question">Your question</label>
+          <input type="text" id="question" name="question" maxlength="300" dir="auto" required>
+        </div>
+        <div><button type="submit">Ask</button></div>
+      </form>
+      {% if answer %}
+        <p dir="auto"><strong>{{ question }}</strong></p>
+        <p dir="auto"><mark>{{ answer|linebreaksbr }}</mark></p>
+      {% endif %}
+    </section>
+  </aside>
+</article>
 {% endblock %}

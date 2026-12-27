@@ -1,0 +1,217 @@
+/* Smart Notes: glass design.
+   Glass panels float over a soft colored background.
+   Yellow always means: AI wrote this. */
+
+:root {
+  color-scheme: light;
+  --text: #1d1d1f;
+  --muted: #55555c;
+  --blue: #0066d6;
+  --red: #d70015;
+  --marker: #ffe45c;
+  --line: rgb(0 0 0 / 0.1);
+  --glass: rgb(255 255 255 / 0.62);
+  --glass-strong: rgb(255 255 255 / 0.8);
+  --edge: rgb(255 255 255 / 0.85);
+  --blur: blur(28px) saturate(180%);
+  --shadow: inset 0 1px 0 #fff, 0 18px 50px rgb(20 50 90 / 0.14);
+}
+
+* { box-sizing: border-box; }
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: #dfeaf5;
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Arabic", "Readex Pro", system-ui, sans-serif;
+  font-size: 1.0625rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* The colors behind the glass. They stay still when the page scrolls. */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(45vw 45vw at 8% 12%, #7cc4ff, transparent 70%),
+    radial-gradient(40vw 40vw at 95% 20%, #ffc9a3, transparent 70%),
+    radial-gradient(50vw 50vw at 80% 95%, #74dccb, transparent 70%),
+    radial-gradient(40vw 40vw at 15% 95%, #a9c6ff, transparent 70%),
+    #e6eff8;
+}
+
+h1, h2, p { margin: 0; }
+h1 { font-size: 2.25rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; overflow-wrap: anywhere; }
+h1:dir(rtl) { letter-spacing: 0; line-height: 1.4; }
+h2 { font-size: 1.0625rem; font-weight: 600; }
+a { color: var(--blue); text-decoration: none; }
+a:hover { text-decoration: underline; text-underline-offset: 0.2em; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 3px; }
+
+/* Page frame */
+.top, main, footer { width: min(980px, 100% - 2rem); margin-inline: auto; }
+.top {
+  position: sticky;
+  top: 0.75rem;
+  z-index: 10;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 1.5rem;
+  margin-block: 0.75rem 1.5rem;
+  padding: 0.5rem 0.5rem 0.5rem 1.5rem;
+  border: 1px solid var(--edge);
+  border-radius: 32px;
+  background: var(--glass);
+  box-shadow: inset 0 1px 0 #fff, 0 8px 28px rgb(20 50 90 / 0.14);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+}
+.top a:not(.button) { color: var(--text); }
+.top a[aria-current] { font-weight: 600; }
+.top a.brand { margin-inline-end: auto; font-size: 1.1875rem; font-weight: 700; letter-spacing: -0.01em; }
+footer { padding: 1.5rem 1.5rem 3rem; color: #3f4450; font-size: 0.875rem; }
+
+/* Buttons: glass capsules */
+button, .button {
+  display: inline-block;
+  padding: 0.55rem 1.2rem;
+  border: 1px solid var(--edge);
+  border-radius: 999px;
+  background: linear-gradient(rgb(255 255 255 / 0.95), rgb(255 255 255 / 0.6));
+  box-shadow: inset 0 1px 0 #fff, 0 0 0 1px rgb(0 0 0 / 0.07), 0 3px 10px rgb(20 50 90 / 0.12);
+  color: var(--blue);
+  font: inherit;
+  font-weight: 600;
+  line-height: 1.4;
+  cursor: pointer;
+  transition: transform 0.15s, filter 0.15s;
+}
+.button:hover { text-decoration: none; }
+button:hover, .button:hover { filter: brightness(1.05); }
+button:active, .button:active { transform: scale(0.96); }
+button.main, .button.main, button.danger {
+  border-color: transparent;
+  background: linear-gradient(#1a7ee8, #0060cc);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 4px 14px rgb(0 96 204 / 0.32);
+  color: #fff;
+}
+button.danger {
+  background: linear-gradient(#e02a3a, #c4001a);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.45), 0 4px 14px rgb(196 0 26 / 0.3);
+}
+button:disabled { opacity: 0.6; cursor: progress; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem 1.1rem; }
+.actions a[href$="/delete/"] { color: var(--red); }
+
+/* Fields */
+label { display: block; margin-bottom: 0.35rem; font-size: 0.9375rem; font-weight: 500; }
+input[type=text], textarea {
+  width: 100%;
+  padding: 0.65rem 1rem;
+  border: 1px solid rgb(0 0 0 / 0.42);
+  border-radius: 14px;
+  background: rgb(255 255 255 / 0.75);
+  color: var(--text);
+  font: inherit;
+}
+input[type=text]:focus, textarea:focus { border-color: var(--blue); outline: 4px solid rgb(0 102 214 / 0.25); outline-offset: 0; background: #fff; }
+textarea { border-radius: 18px; resize: vertical; }
+.stack { display: grid; gap: 1.1rem; }
+.inline { display: flex; gap: 0.6rem; }
+.inline input { flex: 1; min-width: 0; }
+
+/* Text from the AI */
+mark {
+  padding: 0.12em 0.4em;
+  border-radius: 0.4em;
+  background: var(--marker);
+  color: var(--text);
+  line-height: 1.85;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Glass panels */
+.sheet, .message {
+  border: 1px solid var(--edge);
+  background: var(--glass);
+  box-shadow: var(--shadow);
+  -webkit-backdrop-filter: var(--blur);
+  backdrop-filter: var(--blur);
+}
+.sheet { overflow: hidden; border-radius: 28px; }
+.pad { padding: 2rem; }
+.message { margin-bottom: 1rem; padding: 0.8rem 1.4rem; border-radius: 20px; font-weight: 500; }
+.message.error { background: rgb(255 236 237 / 0.88); color: #a80012; }
+
+/* List of notes */
+.notes { margin: 0; padding: 0; list-style: none; }
+.notes li { border-top: 1px solid var(--line); }
+.notes a { display: grid; grid-template-columns: 1fr auto; gap: 0.1rem 1.5rem; padding: 1.1rem 2rem; color: var(--text); }
+.notes li:not(.empty) a:hover { background: rgb(255 255 255 / 0.55); text-decoration: none; }
+.notes a:focus-visible { outline-offset: -4px; border-radius: 20px; }
+.notes strong { font-size: 1.125rem; font-weight: 600; overflow-wrap: anywhere; }
+.notes time { color: var(--muted); font-size: 0.875rem; }
+.notes span { grid-column: 1 / -1; color: var(--muted); }
+.notes .empty { padding: 1.5rem 2rem; }
+.notes .empty a { display: inline; padding: 0; color: var(--blue); }
+
+/* One note: tools on the left, the note on the right, the summary below */
+.cornell { display: grid; grid-template-columns: 300px 1fr; grid-template-areas: "head head" "cues note" "summary summary"; }
+.cornell .head { grid-area: head; display: grid; gap: 1.1rem; padding: 2rem; }
+.cornell .head time { color: var(--muted); font-size: 0.9375rem; }
+.cornell .cues { grid-area: cues; display: grid; align-content: start; gap: 2rem; padding: 0.75rem 1.25rem 2rem 2rem; }
+.cornell .note {
+  grid-area: note;
+  min-width: 0;
+  margin: 0 1.25rem 1.25rem 0;
+  padding: 1.75rem;
+  border-radius: 20px;
+  background: var(--glass-strong);
+  box-shadow: inset 0 1px 0 #fff, 0 2px 12px rgb(20 50 90 / 0.07);
+  font-size: 1.125rem;
+  overflow-wrap: anywhere;
+}
+.cornell .note p + p { margin-top: 1rem; }
+.cornell .summary { grid-area: summary; padding: 1.5rem 2rem 2rem; border-top: 1px solid var(--line); }
+.cues section, .summary { display: grid; justify-items: start; gap: 0.75rem; }
+.cues form, .cues input { width: 100%; }
+
+/* Title ideas */
+.ideas { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.ideas button {
+  width: 100%;
+  padding: 0.75rem 1.25rem;
+  border-radius: 18px;
+  border-color: transparent;
+  background: linear-gradient(#ffee93, var(--marker));
+  color: var(--text);
+  font-size: 1.125rem;
+  text-align: start;
+}
+.ideas button:active { transform: scale(0.99); }
+
+@media (max-width: 720px) {
+  h1 { font-size: 1.75rem; }
+  .top { gap: 0.25rem 1rem; padding: 0.5rem 0.5rem 0.5rem 1.1rem; font-size: 0.9375rem; }
+  .top a.brand { flex-basis: 100%; }
+  .top a.button { margin-inline-start: auto; }
+  .pad, .cornell .head, .cornell .cues, .cornell .summary { padding: 1.25rem; }
+  .notes a, .notes .empty { padding: 1rem 1.25rem; }
+  .cornell { grid-template-columns: 1fr; grid-template-areas: "head" "note" "summary" "cues"; }
+  .cornell .note { margin: 0 0.75rem 0.75rem; padding: 1.25rem; }
+  .cornell .cues { border-top: 1px solid var(--line); }
+}
+
+/* Respect the user's system settings */
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass: #fff; --glass-strong: #f5f7fa; --blur: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  button, .button { transition: none; }
+}

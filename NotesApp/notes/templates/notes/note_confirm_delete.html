@@ -3,13 +3,13 @@
 {% block title %}Delete note{% endblock %}
 
 {% block content %}
-<h1>Delete note</h1>
-
-<p>Are you sure you want to delete "{{ note.title }}"?</p>
-
-<form method="post">
-  {% csrf_token %}
-  <button type="submit">Delete</button>
-  <a href="{% url 'note_detail' note.pk %}">Cancel</a>
-</form>
+<div class="sheet pad stack">
+  <h1>Delete this note?</h1>
+  <p dir="auto">“{{ note.title }}” will be deleted. You cannot undo this.</p>
+  <form class="actions" method="post">
+    {% csrf_token %}
+    <button class="danger" type="submit">Delete note</button>
+    <a href="{% url 'note_detail' note.pk %}">Cancel</a>
+  </form>
+</div>
 {% endblock %}

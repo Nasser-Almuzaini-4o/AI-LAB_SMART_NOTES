@@ -3,7 +3,7 @@ from django.db.models import Q
 from .forms import NoteForm
 from .models import Note
 from django.views.decorators.http import require_POST
-from .ai import AIError, ask_ai, ask_all_notes, suggest_tags
+from .ai import AIError, ask_ai, ask_all_notes, suggest_tags, suggest_titles
 from django.contrib import messages
 
 
@@ -92,6 +92,31 @@ def note_tags(request, pk):
     except AIError as error:
         messages.error(request, str(error))
     return redirect("note_detail", pk=note.pk)
+
+
+@require_POST
+def note_titles(request, pk):
+    """The user clicks "Suggest titles" and sees three titles to choose from."""
+    note = get_object_or_404(Note, pk=pk)
+    title_ideas = []
+    try:
+        title_ideas = suggest_titles(note.body)
+    except AIError as error:
+        messages.error(request, str(error))
+    return render(request, "notes/note_detail.html", {"note": note, "title_ideas": title_ideas})
+
+
+@require_POST
+def note_use_title(request, pk):
+    """Save the title that the user chose."""
+    note = get_object_or_404(Note, pk=pk)
+    title = request.POST.get("title", "").strip()[:200]
+    if title:
+        note.title = title
+        note.save()
+        messages.success(request, "Title changed.")
+    return redirect("note_detail", pk=note.pk)
+
 
 def ask_notes(request):
     question = request.POST.get("question", "").strip()[:300]

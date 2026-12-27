@@ -3,18 +3,22 @@
 {% block title %}Ask my notes{% endblock %}
 
 {% block content %}
-<h1>Ask my notes</h1>
-<form method="post">
-  {% csrf_token %}
-  <label for="question">Your question</label>
-  <input type="text" id="question" name="question" maxlength="300" value="{{ question }}" required>
-  <button type="submit">Ask</button>
-</form>
-
-{% if answer %}
-  <div class="box">
-    <strong>{{ question }}</strong>
-    {{ answer|linebreaks }}
-  </div>
-{% endif %}
+<div class="sheet pad stack">
+  <h1>Ask my notes</h1>
+  <p>The AI searches all your notes and answers only from what it finds.</p>
+  <form method="post" data-ai>
+    {% csrf_token %}
+    <label for="question">Your question</label>
+    <div class="inline">
+      <input type="text" id="question" name="question" maxlength="300" value="{{ question }}" dir="auto" required>
+      <button class="main" type="submit">Ask</button>
+    </div>
+  </form>
+  {% if answer %}
+    <div>
+      <h2 dir="auto">{{ question }}</h2>
+      <p dir="auto"><mark>{{ answer|linebreaksbr }}</mark></p>
+    </div>
+  {% endif %}
+</div>
 {% endblock %}
