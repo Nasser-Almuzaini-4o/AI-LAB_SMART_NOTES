@@ -81,3 +81,12 @@ class NoteTests(TestCase):
         self.assertIn(self.note.body, prompt)
         self.assertIn("What does a list do?", prompt)
         self.assertContains(response, "It keeps order.")
+
+    def test_tags_are_saved_as_text(self):
+        with patch("notes.views.suggest_tags", return_value=["python", "lists"]):
+            response = self.client.post(
+                reverse("note_tags", args=[self.note.pk]), follow=True
+            )
+        self.note.refresh_from_db()
+        self.assertEqual(self.note.tags, "python, lists")
+        self.assertContains(response, "python, lists")

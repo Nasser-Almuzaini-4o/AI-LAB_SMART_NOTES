@@ -3,7 +3,7 @@ from django.db.models import Q
 from .forms import NoteForm
 from .models import Note
 from django.views.decorators.http import require_POST
-from .ai import AIError, ask_ai
+from .ai import AIError, ask_ai, suggest_tags
 from django.contrib import messages
 
 
@@ -82,3 +82,13 @@ Question: {question}"""
             messages.error(request, str(error))
     context = {"note": note, "question": question, "answer": answer}
     return render(request, "notes/note_detail.html", context)
+
+@require_POST
+def note_tags(request, pk):
+    note = get_object_or_404(Note, pk=pk)
+    try:
+        note.tags = ", ".join(suggest_tags(note.body))[:200]
+        note.save()
+    except AIError as error:
+        messages.error(request, str(error))
+    return redirect("note_detail", pk=note.pk)
