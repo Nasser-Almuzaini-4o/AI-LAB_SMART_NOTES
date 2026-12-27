@@ -71,3 +71,13 @@ class NoteTests(TestCase):
             )
         self.assertContains(response, "Try again later.")
         self.assertContains(response, "Old summary")
+
+    def test_ask_sends_the_note_and_shows_the_answer(self):
+        with patch("notes.views.ask_ai", return_value="It keeps order.") as fake_ai:
+            response = self.client.post(
+                reverse("note_ask", args=[self.note.pk]), {"question": "What does a list do?"}
+            )
+        prompt = fake_ai.call_args.args[0]
+        self.assertIn(self.note.body, prompt)
+        self.assertIn("What does a list do?", prompt)
+        self.assertContains(response, "It keeps order.")
