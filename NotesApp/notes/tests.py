@@ -1,4 +1,4 @@
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from .models import Note
@@ -54,3 +54,10 @@ class NoteTests(TestCase):
         response = self.client.get(reverse("note_list"), {"q": "milk"})
         self.assertContains(response, "Shopping")
         self.assertNotContains(response, "Python lists")
+
+    @override_settings(AI_PRACTICE_MODE=True)
+    def test_summarize_saves_the_summary(self):
+        response = self.client.post(reverse("note_summarize", args=[self.note.pk]))
+        self.assertRedirects(response, reverse("note_detail", args=[self.note.pk]))
+        self.note.refresh_from_db()
+        self.assertIn("Practice mode", self.note.summary)
