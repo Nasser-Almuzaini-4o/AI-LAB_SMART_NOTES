@@ -105,3 +105,18 @@ class NoteTests(TestCase):
         with patch("notes.views.ask_all_notes", return_value="Sara."):
             response = self.client.post(reverse("ask_notes"), {"question": "Who?"})
         self.assertContains(response, "Sara.")
+
+
+@override_settings(AI_PRACTICE_MODE=True)
+class AIFeatureTests(TestCase):
+    """Practice mode is on, so these tests never call the real AI."""
+
+    def test_ask_my_notes_works_in_practice_mode(self):
+        response = self.client.post(reverse("ask_notes"), {"question": "What is a list?"})
+        self.assertContains(response, "Practice mode")
+
+    def test_suggest_tags_works_in_practice_mode(self):
+        note = Note.objects.create(title="Python lists", body="A list keeps items in order.")
+        self.client.post(reverse("note_tags", args=[note.pk]))
+        note.refresh_from_db()
+        self.assertEqual(note.tags, "practice, mode")
