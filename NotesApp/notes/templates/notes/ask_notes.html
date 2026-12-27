@@ -1,0 +1,20 @@
+{% extends "notes/base.html" %}
+
+{% block title %}Ask my notes{% endblock %}
+
+{% block content %}
+<h1>Ask my notes</h1>
+<form method="post">
+  {% csrf_token %}
+  <label for="question">Your question</label>
+  <input type="text" id="question" name="question" maxlength="300" value="{{ question }}" required>
+  <button type="submit">Ask</button>
+</form>
+
+{% if answer %}
+  <div class="box">
+    <strong>{{ question }}</strong>
+    {{ answer|linebreaks }}
+  </div>
+{% endif %}
+{% endblock %}

@@ -2,7 +2,9 @@ from django.test import TestCase, override_settings
 from django.urls import reverse
 from unittest.mock import patch
 from .models import Note
-from .ai import AIError
+from .ai import AIError, search_notes
+
+
 
 class NoteTests(TestCase):
     def setUp(self):
@@ -90,3 +92,16 @@ class NoteTests(TestCase):
         self.note.refresh_from_db()
         self.assertEqual(self.note.tags, "python, lists")
         self.assertContains(response, "python, lists")
+
+
+
+    def test_search_tool_finds_only_matching_notes(self):
+        Note.objects.create(title="Shopping", body="Milk and bread.")
+        self.assertIn("Milk and bread.", search_notes("milk"))
+        self.assertNotIn("Python lists", search_notes("milk"))
+        self.assertIn("No notes found", search_notes("zzz"))
+
+    def test_ask_my_notes_shows_the_answer(self):
+        with patch("notes.views.ask_all_notes", return_value="Sara."):
+            response = self.client.post(reverse("ask_notes"), {"question": "Who?"})
+        self.assertContains(response, "Sara.")
