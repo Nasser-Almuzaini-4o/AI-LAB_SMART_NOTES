@@ -1,8 +1,8 @@
 from django.test import TestCase, override_settings
 from django.urls import reverse
-
+from unittest.mock import patch
 from .models import Note
-
+from .ai import AIError
 
 class NoteTests(TestCase):
     def setUp(self):
@@ -61,3 +61,13 @@ class NoteTests(TestCase):
         self.assertRedirects(response, reverse("note_detail", args=[self.note.pk]))
         self.note.refresh_from_db()
         self.assertIn("Practice mode", self.note.summary)
+
+    def test_ai_error_shows_a_message_and_keeps_the_old_summary(self):
+        self.note.summary = "Old summary"
+        self.note.save()
+        with patch("notes.views.ask_ai", side_effect=AIError("Try again later.")):
+            response = self.client.post(
+                reverse("note_summarize", args=[self.note.pk]), follow=True
+            )
+        self.assertContains(response, "Try again later.")
+        self.assertContains(response, "Old summary")
